@@ -19,6 +19,18 @@
 /storage/*.key
 /storage/pail
 /vendor
+docker-compose.override.yml
 Homestead.json
 Homestead.yaml
+npm-debug.log*
+yarn-error.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
 Thumbs.db
+EOF
