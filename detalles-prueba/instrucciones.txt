@@ -1,0 +1,43 @@
+Prueba técnica
+--------------
+
+1. Hacer en Laravel lo siguiente:
+
+Tenemos un sistema de alertas con Nagios, necesitamos crear un cron en laravel nos devuelva una salida con los registros que no cumplen una condición:
+
+Te adjunto un csv (datos.csv) con los registros de hora, pedidos_minimos, store_id y app. Necesito un script que mire para cada store y si es app o no, 
+si cumplen que se envian son iguales o menores a la mitad o del valor del store_id = 1 y si es app o no. 
+Te adjunto la tabla donde vienen las equivalencias de las stores.
+
+Te pongo algunos ejemplos:
+
+-  para el store_id 2 y app = 0 valor =1879, el valor de la store_id 1 y app = 0 para las 00 es 3758, su mitad sería 1879. Por lo que este valor se tendría 
+que concatenar en el campo "valor".
+-  para el store_id 2 y app = 1 valor =1696, el valor de la store_id 1 y app = 0 para las 00 es 1297, su mitad sería 648. Por lo que este valor no se tendría 
+que concatenar en el campo "valor".
+
+Importante que el valor del store es el string de la tabla y no el valor del csv.
+
+La cadena "valor" sería de esta manera por cada elemento: store pt, app=0, valor = 1879 | 
+
+Para componer la cadena final de Nagios sería de la siguiente manera:
+
+Código de salida - Mensaje de salida | valor
+
+- Para código de salida devolveremos siempre WARNING. Te dejo algo de documentación al respecto:
+
+	El plugin debe terminar con un código de salida específico que Nagios interpreta como el estado del servicio:
+
+	Código    Estado    Significado
+	0    OK    Todo está bien
+	1    WARNING    Hay una advertencia
+	2    CRITICAL    Hay un problema grave
+	3    UNKNOWN    Estado desconocido o error
+
+- El mensaje de salida será "Incidencia ventas horas"
+
+- El campo valor es el que hemos calculado antes, importante que no tenga saltos de linea y este todo concatenado en un único string
+
+LLegando a tener una salida tal que así:
+
+WARNING - Incidencia ventas horas | store pt, app=0, valor = 300 | store fr, app=1, valor = 400

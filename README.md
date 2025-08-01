@@ -1,61 +1,166 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel Nagios Sales Monitoring
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema de monitoreo de ventas por regiones para Nagios desarrollado en Laravel con Sail.
 
-## About Laravel
+## 📋 Descripción
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Esta aplicación compara las ventas por hora de diferentes regiones con las ventas de Península y Baleares, generando alertas para Nagios cuando las ventas de una región superan el 50% del valor de referencia.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🚀 Características
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Comparación hora por hora**: Cada región se compara con la misma hora de Península y Baleares
+- **Soporte para app/no-app**: Distingue entre ventas de aplicación móvil y otras fuentes
+- **Códigos de estado Nagios**: Retorna códigos estándar (OK/WARNING/UNKNOWN)
+- **Dockerizado**: Utiliza Laravel Sail para desarrollo local
+- **Importación CSV**: Carga datos desde archivos CSV automáticamente
 
-## Learning Laravel
+## 🛠️ Instalación
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Prerrequisitos
+- Docker Desktop
+- Git
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### Pasos de instalación
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. **Clonar el repositorio**
+   ```bash
+   git clone https://github.com/smak0806/app-laravel-nagios.git
+   cd app-laravel-nagios
+   ```
 
-## Laravel Sponsors
+2. **Iniciar con Docker Sail**
+   ```bash
+   # Copiar archivo de configuración
+   cp .env.example .env
+   
+   # Iniciar contenedores
+   ./vendor/bin/sail up -d
+   
+   # Generar clave de aplicación
+   ./vendor/bin/sail artisan key:generate
+   
+   # Ejecutar migraciones
+   ./vendor/bin/sail artisan migrate
+   
+   # Importar datos de ejemplo
+   ./vendor/bin/sail artisan db:seed
+   ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+3. **Configurar alias (opcional)**
+   ```bash
+   # Linux/macOS
+   echo "alias sail='./vendor/bin/sail'" >> ~/.bashrc && source ~/.bashrc
+   
+   # Windows PowerShell
+   Set-Alias -Name sail -Value "./vendor/bin/sail"
+   ```
 
-### Premium Partners
+## 📊 Uso
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### Comando principal de Nagios
+```bash
+./vendor/bin/sail artisan nagios:check-sales
+```
 
-## Contributing
+### Códigos de respuesta
+- **0 (OK)**: No hay incidencias
+- **1 (WARNING)**: Se encontraron ventas que superan el threshold
+- **3 (UNKNOWN)**: Error en el proceso
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Ejemplo de salida
+```
+WARNING - Incidencia ventas horas | store pt, app=0, hora = 0, valor = 1879.00 | store fr, app=1, hora = 12, valor = 850.00
+```
 
-## Code of Conduct
+## 🔄 Configuración del Cron
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Para automatizar las verificaciones, agregar a crontab:
 
-## Security Vulnerabilities
+```bash
+# Ejecutar cada 5 minutos
+*/5 * * * * cd /path/to/app && ./vendor/bin/sail artisan nagios:check-sales
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+O usar el scheduler de Laravel:
+```bash
+# Ejecutar el scheduler cada minuto
+* * * * * cd /path/to/app && ./vendor/bin/sail artisan schedule:run >> /dev/null 2>&1
+```
 
-## License
+## 📁 Estructura del proyecto
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```
+app-laravel-nagios/
+├── app/
+│   ├── Console/Commands/
+│   │   └── NagiosCheckSales.php    # Comando principal de verificación
+│   └── Models/
+│       ├── SalesData.php           # Modelo de datos de ventas
+│       └── StoreWebsite.php        # Modelo de tiendas
+├── database/
+│   ├── migrations/                 # Migraciones de BD
+│   └── seeders/
+│       ├── SalesDataSeeder.php     # Importador de CSV
+│       └── datos.csv               # Archivo de datos
+└── README.md
+```
+
+## 🗃️ Base de datos
+
+### Tabla `sales_data`
+- `hora`: Hora del día (0-23)
+- `pedidos_minimos`: Número de pedidos mínimos
+- `store_id`: ID de la tienda
+- `app`: Indica si es desde app móvil (0/1)
+
+### Tabla `store_website`
+- `website_id`: ID único de la tienda
+- `code`: Código de la región (pt, fr, it, ea, ic)
+- `name`: Nombre descriptivo de la región
+
+## 🧮 Lógica de comparación
+
+Para cada registro de venta:
+1. Se obtiene el valor de referencia de Península y Baleares (store_id = 1) para la misma hora y tipo de app
+2. Se calcula el threshold: `referencia / 2`
+3. Si `valor_region >= threshold`, se incluye en la alerta
+
+## 🛠️ Comandos útiles
+
+```bash
+# Ver logs en tiempo real
+./vendor/bin/sail artisan schedule:work
+
+# Reimportar datos
+./vendor/bin/sail artisan migrate:fresh --seed
+
+# Acceder a la base de datos
+./vendor/bin/sail mysql
+
+# Ver contenedores activos
+./vendor/bin/sail ps
+
+# Detener aplicación
+./vendor/bin/sail down
+```
+
+## 🤝 Contribución
+
+1. Fork el proyecto
+2. Crea una rama para tu feature (`git checkout -b feature/nueva-funcionalidad`)
+3. Commit tus cambios (`git commit -m 'Agregar nueva funcionalidad'`)
+4. Push a la rama (`git push origin feature/nueva-funcionalidad`)
+5. Abre un Pull Request
+
+## 📄 Licencia
+
+Este proyecto está bajo la licencia MIT. Ver el archivo `LICENSE` para más detalles.
+
+## 👤 Autor
+
+**smak0806**
+- GitHub: [@smak0806](https://github.com/smak0806)
+
+---
+
+*Desarrollado para monitoreo de ventas en tiempo real con integración Nagios*
