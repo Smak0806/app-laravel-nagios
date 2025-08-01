@@ -144,6 +144,22 @@ Para cada registro de venta:
 ./vendor/bin/sail down
 ```
 
+Para añadir el cronjob en produccion se puede modificar el crontab:
+
+0 0 * * * = Minuto Hora Día Mes DíaSemana
+│ │ │ │ │
+│ │ │ │ └── Día de la semana (0-7, donde 0 y 7 = domingo)
+│ │ │ └──── Mes (1-12)
+│ │ └────── Día del mes (1-31)
+│ └──────── Hora (0-23)
+└────────── Minuto (0-59)
+
+# Ejecutar todos los días a medianoche
+0 0 * * * cd /path/to/app && ./vendor/bin/sail artisan nagios:check-sales
+
+
+
+
 ## 🤝 Contribución
 
 1. Fork el proyecto
